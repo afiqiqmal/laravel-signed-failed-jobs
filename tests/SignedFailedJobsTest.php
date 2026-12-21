@@ -81,7 +81,7 @@ final class SignedFailedJobsTest extends TestCase
 
     private function migration(): Migration
     {
-        return require __DIR__ . '/../database/migrations/add_payload_mac_to_failed_jobs_table.php';
+        return require __DIR__ . '/../database/migrations/2025_01_01_000000_add_payload_mac_to_failed_jobs_table.php';
     }
 
     private function plant(object $command = new Gadget, ?string $mac = null): string
