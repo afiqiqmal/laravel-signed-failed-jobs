@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The lowest versions are installed only to test against them.
+  COMPOSER_NO_SECURITY_BLOCKING: 1
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.2', laravel: 11, testbench: '^9.0', dependencies: lowest }
+          - { php: '8.2', laravel: 11, testbench: '^9.0', dependencies: highest }
+          - { php: '8.4', laravel: 11, testbench: '^9.0', dependencies: highest }
+          - { php: '8.2', laravel: 12, testbench: '^10.0', dependencies: lowest }
+          - { php: '8.3', laravel: 12, testbench: '^10.0', dependencies: highest }
+          - { php: '8.5', laravel: 12, testbench: '^10.0', dependencies: highest }
+          - { php: '8.3', laravel: 13, testbench: '^11.0', dependencies: lowest }
+          - { php: '8.4', laravel: 13, testbench: '^11.0', dependencies: highest }
+          - { php: '8.5', laravel: 13, testbench: '^11.0', dependencies: highest }
+    name: Laravel ${{ matrix.laravel }} · PHP ${{ matrix.php }} · ${{ matrix.dependencies }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer update --no-interaction --no-progress --prefer-stable --with "orchestra/testbench:${{ matrix.testbench }}" ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
+      - run: vendor/bin/phpunit
+
+  databases:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { driver: pgsql, port: 5432 }
+          - { driver: mysql, port: 3306 }
+    name: ${{ matrix.driver }}
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_USER: test, MYSQL_PASSWORD: test, MYSQL_DATABASE: test, MYSQL_ROOT_PASSWORD: test }
+        ports: ['3306:3306']
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -utest -ptest" --health-interval 5s --health-retries 20
+    env:
+      TEST_DB_CONNECTION: ${{ matrix.driver }}
+      TEST_DB_PORT: ${{ matrix.port }}
+      TEST_DB_DATABASE: test
+      TEST_DB_USERNAME: test
+      TEST_DB_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, pdo_pgsql
+          coverage: none
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit

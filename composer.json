@@ -1,0 +1,51 @@
+{
+    "name": "afiqiqmal/laravel-signed-failed-jobs",
+    "description": "Signs Laravel's failed jobs, so a payload planted or changed in the failed_jobs table is never unserialized by queue:retry.",
+    "keywords": ["laravel", "queue", "failed-jobs", "security", "hmac", "signature", "deserialization"],
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/afiqiqmal/laravel-signed-failed-jobs",
+    "authors": [
+        {
+            "name": "Hafiq",
+            "homepage": "https://github.com/afiqiqmal"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/afiqiqmal/laravel-signed-failed-jobs/issues",
+        "source": "https://github.com/afiqiqmal/laravel-signed-failed-jobs"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/queue": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Afiqiqmal\\SignedFailedJobs\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Afiqiqmal\\SignedFailedJobs\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Afiqiqmal\\SignedFailedJobs\\SignedFailedJobsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
